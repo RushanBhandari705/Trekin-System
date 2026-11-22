@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The INTERNET permission is required for development. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Allow plain HTTP traffic only in debug mode for connecting to local dev server (10.0.2.2:3000) -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>
