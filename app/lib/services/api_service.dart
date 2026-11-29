@@ -88,11 +88,11 @@ class ApiService {
         fieldErrors: fieldErrors,
       );
     } on SocketException {
-      throw ApiException(message: 'No internet connection');
+      throw ApiException(message: 'Cannot connect to server. Please ensure the backend is running.');
     } on TimeoutException {
-      throw ApiException(message: 'No internet connection');
+      throw ApiException(message: 'Connection timed out. Please try again.');
     } on http.ClientException {
-      throw ApiException(message: 'No internet connection');
+      throw ApiException(message: 'Connection error. Please check your network and server.');
     } catch (e) {
       if (e is ApiException) rethrow;
       throw ApiException(message: 'An unexpected error occurred: ${e.toString()}');

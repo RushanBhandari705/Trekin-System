@@ -172,7 +172,7 @@ const login = async (req, res) => {
       mustChangePassword: user.must_change_password,
     });
   } catch (error) {
-    console.error('Login error:', error.message);
+    console.error('Login error:', error);
     return res.status(500).json({ message: 'Internal server error during login.' });
   }
 };
