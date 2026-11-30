@@ -219,12 +219,14 @@ class _OfficerHomeScreenState extends State<OfficerHomeScreen> {
               children: [
                 Row(
                   children: [
-                    Text(
-                      title,
-                      style: GoogleFonts.nunito(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.darkCharcoal,
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: GoogleFonts.nunito(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.darkCharcoal,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),

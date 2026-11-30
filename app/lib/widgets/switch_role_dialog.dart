@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/dev_demo_credentials.dart';
 
 /// Shows an interactive role switching dialog allowing testers and evaluators
 /// to switch between Trekker, Checkpoint Officer, and Admin in 1 tap.
@@ -82,9 +83,10 @@ Future<void> showSwitchRoleDialog(BuildContext context) async {
               onTap: () async {
                 Navigator.of(modalContext).pop();
                 if (currentRole != 'trekker') {
+                  final (email, pass) = DevDemoCredentials.getCredentialsForRole('trekker');
                   await authProvider.login(
-                    email: 'trekker@test.com',
-                    password: 'Password123!',
+                    email: email,
+                    password: pass,
                   );
                 }
               },
@@ -102,9 +104,10 @@ Future<void> showSwitchRoleDialog(BuildContext context) async {
               onTap: () async {
                 Navigator.of(modalContext).pop();
                 if (currentRole != 'officer') {
+                  final (email, pass) = DevDemoCredentials.getCredentialsForRole('officer');
                   await authProvider.login(
-                    email: 'officer@test.com',
-                    password: 'Password123!',
+                    email: email,
+                    password: pass,
                   );
                 }
               },
@@ -122,9 +125,10 @@ Future<void> showSwitchRoleDialog(BuildContext context) async {
               onTap: () async {
                 Navigator.of(modalContext).pop();
                 if (currentRole != 'admin') {
+                  final (email, pass) = DevDemoCredentials.getCredentialsForRole('admin');
                   await authProvider.login(
-                    email: 'admin@test.com',
-                    password: 'Password123!',
+                    email: email,
+                    password: pass,
                   );
                 }
               },

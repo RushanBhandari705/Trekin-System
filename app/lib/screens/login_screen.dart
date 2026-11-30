@@ -74,15 +74,18 @@ class _LoginScreenState extends State<LoginScreen> {
     if (success) {
       final actualRole = authProvider.role?.toLowerCase() ?? '';
       if (actualRole != _selectedRole.toLowerCase()) {
-        await authProvider.logout();
+        setState(() {
+          _selectedRole = actualRole;
+        });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'This account is registered as a ${_getRoleDisplayName(actualRole)}. Please select the correct role above.',
+                'Signed in as ${_getRoleDisplayName(actualRole)}.',
               ),
-              backgroundColor: AppTheme.errorRed,
+              backgroundColor: AppTheme.forestGreen,
               behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 2),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
           );
@@ -148,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ListTile(
                   leading: const Icon(Icons.terrain, color: AppTheme.forestGreen),
                   title: const Text('Trekker Account'),
-                  subtitle: const Text('trekker@test.com'),
+                  subtitle: Text(DevDemoCredentials.trekkerEmail),
                   onTap: () {
                     final (email, pass) = DevDemoCredentials.getCredentialsForRole('trekker');
                     setState(() {
@@ -162,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ListTile(
                   leading: const Icon(Icons.shield_outlined, color: AppTheme.forestGreen),
                   title: const Text('Checkpoint Officer'),
-                  subtitle: const Text('officer@test.com'),
+                  subtitle: Text(DevDemoCredentials.officerEmail),
                   onTap: () {
                     final (email, pass) = DevDemoCredentials.getCredentialsForRole('officer');
                     setState(() {
@@ -176,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ListTile(
                   leading: const Icon(Icons.admin_panel_settings_outlined, color: AppTheme.forestGreen),
                   title: const Text('System Admin'),
-                  subtitle: const Text('admin@test.com'),
+                  subtitle: Text(DevDemoCredentials.adminEmail),
                   onTap: () {
                     final (email, pass) = DevDemoCredentials.getCredentialsForRole('admin');
                     setState(() {
