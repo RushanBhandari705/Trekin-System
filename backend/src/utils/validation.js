@@ -116,6 +116,57 @@ const validateRegistration = (data) => {
   };
 };
 
+const validateIsoDate = (value, label = 'Date') => {
+  if (!value || typeof value !== 'string') {
+    return `${label} is required`;
+  }
+  const trimmed = value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return `${label} must be in YYYY-MM-DD format`;
+  }
+  const parsed = new Date(`${trimmed}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== trimmed) {
+    return `${label} is not a valid calendar date`;
+  }
+  return null;
+};
+
+const validateTrekPlan = (data) => {
+  const errors = {};
+
+  const routeId = Number(data.routeId);
+  if (!Number.isInteger(routeId) || routeId <= 0) {
+    errors.routeId = 'Please select a valid trekking route';
+  }
+
+  const startError = validateIsoDate(data.startDate, 'Start date');
+  if (startError) errors.startDate = startError;
+
+  const endError = validateIsoDate(data.expectedEndDate, 'Expected end date');
+  if (endError) errors.expectedEndDate = endError;
+
+  if (!startError && !endError) {
+    if (data.expectedEndDate.trim() < data.startDate.trim()) {
+      errors.expectedEndDate = 'Expected end date must be on or after start date';
+    }
+  }
+
+  const contactNameError = validateFullName(data.emergencyContactName);
+  if (contactNameError) {
+    errors.emergencyContactName = contactNameError.replace('Full name', 'Emergency contact name');
+  }
+
+  const contactPhoneError = validatePhone(data.emergencyContactPhone);
+  if (contactPhoneError) {
+    errors.emergencyContactPhone = contactPhoneError.replace('Phone number', 'Emergency contact phone');
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+};
+
 module.exports = {
   validateFullName,
   validateEmail,
@@ -124,4 +175,6 @@ module.exports = {
   validateNationality,
   validatePassportNo,
   validateRegistration,
+  validateIsoDate,
+  validateTrekPlan,
 };
