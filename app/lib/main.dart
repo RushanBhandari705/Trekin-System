@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'config.dart';
 import 'providers/auth_provider.dart';
+import 'providers/trek_provider.dart';
 import 'screens/auth_gate.dart';
 import 'theme/app_theme.dart';
 
@@ -15,13 +16,18 @@ void main() async {
   SystemChrome.setSystemUIOverlayStyle(AppTheme.lightSystemUiStyle);
 
   final authProvider = AuthProvider();
+  final trekProvider = TrekProvider();
 
   // Evaluate encrypted session and offline token state on startup
   authProvider.loadSavedSession();
+  trekProvider.loadOfflineCache();
 
   runApp(
-    ChangeNotifierProvider<AuthProvider>.value(
-      value: authProvider,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+        ChangeNotifierProvider<TrekProvider>.value(value: trekProvider),
+      ],
       child: const TrekCheckApp(),
     ),
   );

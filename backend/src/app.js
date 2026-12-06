@@ -4,6 +4,9 @@ const helmet = require('helmet');
 
 const authRoutes = require('./routes/auth');
 const testRoutes = require('./routes/test');
+const routeRoutes = require('./routes/routes');
+const trekRoutes = require('./routes/treks');
+const checkinRoutes = require('./routes/checkins');
 
 const app = express();
 
@@ -13,8 +16,8 @@ app.use(helmet());
 // Enable CORS for mobile app & local tools
 app.use(cors());
 
-// Parse incoming JSON payloads with body size limit to prevent payload flooding
-app.use(express.json({ limit: '50kb' }));
+// Parse incoming JSON payloads with body size limit (512kb supports offline batch sync)
+app.use(express.json({ limit: '512kb' }));
 
 // Public health check route
 app.get('/health', (req, res) => {
@@ -23,6 +26,11 @@ app.get('/health', (req, res) => {
 
 // Authentication endpoints
 app.use('/auth', authRoutes);
+
+// Trekking routes, trek plans, and offline check-in sync endpoints
+app.use('/routes', routeRoutes);
+app.use('/treks', trekRoutes);
+app.use('/checkins', checkinRoutes);
 
 // Temporary test routes for verifying role middleware
 app.use('/test', testRoutes);

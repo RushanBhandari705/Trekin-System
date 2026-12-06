@@ -47,6 +47,11 @@ class ApiService {
               .post(uri, headers: headers, body: body != null ? jsonEncode(body) : null)
               .timeout(timeoutDuration);
           break;
+        case 'PATCH':
+          response = await _client
+              .patch(uri, headers: headers, body: body != null ? jsonEncode(body) : null)
+              .timeout(timeoutDuration);
+          break;
         case 'GET':
           response = await _client.get(uri, headers: headers).timeout(timeoutDuration);
           break;
@@ -158,6 +163,81 @@ class ApiService {
         'confirmNewPassword': confirmNewPassword,
       },
     );
+    return response as Map<String, dynamic>;
+  }
+
+  /// Fetch all trekking routes and ordered checkpoints
+  Future<Map<String, dynamic>> getRoutes(String token) async {
+    final response = await _sendRequest('GET', '/routes', token: token);
+    return response as Map<String, dynamic>;
+  }
+
+  /// Create a new trek plan and obtain its signed offline QR payload
+  Future<Map<String, dynamic>> createTrekPlan({
+    required String token,
+    required int routeId,
+    required String startDate,
+    required String expectedEndDate,
+    required String emergencyContactName,
+    required String emergencyContactPhone,
+  }) async {
+    final response = await _sendRequest(
+      'POST',
+      '/treks',
+      token: token,
+      body: {
+        'routeId': routeId,
+        'startDate': startDate,
+        'expectedEndDate': expectedEndDate,
+        'emergencyContactName': emergencyContactName,
+        'emergencyContactPhone': emergencyContactPhone,
+      },
+    );
+    return response as Map<String, dynamic>;
+  }
+
+  /// Fetch authenticated trekker's trek plans & check-in progress
+  Future<Map<String, dynamic>> getMyTrekPlans(String token) async {
+    final response = await _sendRequest('GET', '/treks/mine', token: token);
+    return response as Map<String, dynamic>;
+  }
+
+  /// Cancel an active trek plan
+  Future<Map<String, dynamic>> cancelTrekPlan(String token, int trekId) async {
+    final response = await _sendRequest('PATCH', '/treks/$trekId/cancel', token: token);
+    return response as Map<String, dynamic>;
+  }
+
+  /// Officer online lookup by trek code
+  Future<Map<String, dynamic>> lookupTrekByCode(String token, String trekCode) async {
+    final encoded = Uri.encodeComponent(trekCode.trim().toUpperCase());
+    final response = await _sendRequest('GET', '/treks/lookup/$encoded', token: token);
+    return response as Map<String, dynamic>;
+  }
+
+  /// Officer offline bootstrap (routes, recent logs, and QR verification key)
+  Future<Map<String, dynamic>> getOfficerBootstrap(String token) async {
+    final response = await _sendRequest('GET', '/checkins/bootstrap', token: token);
+    return response as Map<String, dynamic>;
+  }
+
+  /// Batch sync offline-recorded check-ins (deduplicated via clientRecordId)
+  Future<Map<String, dynamic>> syncCheckins({
+    required String token,
+    required List<Map<String, dynamic>> checkins,
+  }) async {
+    final response = await _sendRequest(
+      'POST',
+      '/checkins/sync',
+      token: token,
+      body: {'checkins': checkins},
+    );
+    return response as Map<String, dynamic>;
+  }
+
+  /// Fetch synced check-in logs for a checkpoint
+  Future<Map<String, dynamic>> getCheckpointLogs(String token, int checkpointId) async {
+    final response = await _sendRequest('GET', '/checkins/checkpoint/$checkpointId', token: token);
     return response as Map<String, dynamic>;
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/trek_provider.dart';
 import '../theme/app_theme.dart';
 
 /// Display logout confirmation dialog checking for pending unsynced records
@@ -9,7 +10,12 @@ Future<void> showLogoutConfirmationDialog(BuildContext context) async {
   final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
   // Check pending offline check-in count before terminating session
-  final unsyncedCount = authProvider.getUnsyncedCheckinCount();
+  int unsyncedCount = authProvider.getUnsyncedCheckinCount();
+  try {
+    unsyncedCount = Provider.of<TrekProvider>(context, listen: false).unsyncedCount;
+  } catch (_) {
+    // Fallback if TrekProvider is not mounted above this context (e.g. isolated unit tests)
+  }
 
   final bool? confirmed = await showDialog<bool>(
     context: context,

@@ -9,6 +9,7 @@ class StorageService {
   static const String _keyName = 'user_name';
   static const String _keyUserId = 'user_id';
   static const String _keyMustChangePassword = 'must_change_password';
+  static const String _keyQrVerificationKey = 'qr_verification_key';
 
   StorageService({FlutterSecureStorage? storage})
       : _storage = storage ??
@@ -63,6 +64,16 @@ class StorageService {
     return value == 'true';
   }
 
+  /// Securely store the officer QR verification key (fetched during officer bootstrap)
+  Future<void> saveQrVerificationKey(String key) async {
+    await _storage.write(key: _keyQrVerificationKey, value: key);
+  }
+
+  /// Retrieve stored officer QR verification key
+  Future<String?> getQrVerificationKey() async {
+    return await _storage.read(key: _keyQrVerificationKey);
+  }
+
   /// Clear session credentials upon logout or expiry.
   /// NOTE: Only deletes authentication credentials. Never deletes local trek/check-in records!
   Future<void> clearSession() async {
@@ -71,5 +82,6 @@ class StorageService {
     await _storage.delete(key: _keyName);
     await _storage.delete(key: _keyUserId);
     await _storage.delete(key: _keyMustChangePassword);
+    await _storage.delete(key: _keyQrVerificationKey);
   }
 }
